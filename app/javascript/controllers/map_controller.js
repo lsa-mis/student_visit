@@ -3,6 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static values = {
     apiKey: String,
+    title: String,
     address: String,
     customUrl: String
   }
@@ -132,6 +133,7 @@ export default class extends Controller {
     }
 
     const iframe = document.createElement("iframe")
+    iframe.title = this.titleValue
     iframe.width = "100%"
     iframe.height = "100%"
     iframe.frameBorder = "0"
