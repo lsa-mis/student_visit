@@ -49,6 +49,9 @@ RSpec.describe "Student::Map", type: :request do
         expect(response.body).to include("support.google.com/mymaps/answer/3024454")
         expect(response.body).to include("Create your own.")
         expect(response.body).to include("maps/d/embed?mid=abc123")
+        page = Nokogiri::HTML(response.body)
+        expect(page.at_css("#map")["data-map-title-value"]).to eq("Map of #{program.name} visit locations")
+        expect(page.at_css('a[href^="mailto:"]')["href"]).to start_with("mailto:#{program.information_email_address}")
       end
 
       it "displays the department address information" do
