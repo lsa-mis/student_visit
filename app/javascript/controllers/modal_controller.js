@@ -1,48 +1,47 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["overlay", "content"]
-
-  connect() {
-    this.closeModal = this.closeModal.bind(this)
-  }
+  static targets = ["dialog"]
 
   open(event) {
-    event.preventDefault()
-    event.stopPropagation()
-    this.overlayTarget.classList.remove("hidden")
+    this.opener = event.currentTarget
+    this.dialogTarget.showModal()
+    this.previousOverflow = document.body.style.overflow
     document.body.style.overflow = "hidden"
-    document.addEventListener("keydown", this.handleEscape.bind(this))
   }
 
-  close(event) {
-    if (event) {
+  close() {
+    if (this.dialogTarget.open) this.dialogTarget.close()
+  }
+
+  restoreScroll() {
+    if (this.previousOverflow === undefined) return
+    document.body.style.overflow = this.previousOverflow
+    this.previousOverflow = undefined
+    this.opener?.focus()
+  }
+
+  wrapFocus(event) {
+    if (event.key !== "Tab") return
+    const controls = this.dialogTarget.querySelectorAll("button, a[href]")
+    const first = controls[0]
+    const last = controls[controls.length - 1]
+    if (event.target === (event.shiftKey ? first : last)) {
       event.preventDefault()
-      event.stopPropagation()
-    }
-    this.closeModal()
-  }
-
-  closeModal() {
-    this.overlayTarget.classList.add("hidden")
-    document.body.style.overflow = ""
-    document.removeEventListener("keydown", this.handleEscape.bind(this))
-  }
-
-  handleEscape(event) {
-    if (event.key === "Escape") {
-      this.closeModal()
+      const destination = event.shiftKey ? last : first
+      destination.focus()
     }
   }
 
   clickOutside(event) {
-    if (event.target === this.overlayTarget) {
-      this.closeModal()
+    if (event.target !== this.dialogTarget) return
+    const { left, right, top, bottom } = this.dialogTarget.getBoundingClientRect()
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) {
+      this.close()
     }
   }
 
   disconnect() {
-    document.removeEventListener("keydown", this.handleEscape.bind(this))
-    document.body.style.overflow = ""
+    this.restoreScroll()
   }
 }

@@ -1,0 +1,56 @@
+<dialog data-modal-target="dialog"
+        data-action="keydown->modal#wrapFocus click->modal#clickOutside close->modal#restoreScroll turbo:before-cache@document->modal#close"
+        aria-labelledby="department-details-title"
+        class="m-auto w-[calc(100%_-_2rem)] max-w-md max-h-[90vh] overflow-y-auto bg-white rounded-lg shadow-xl backdrop:bg-black/50">
+  <div class="p-6">
+    <div class="flex justify-between items-center mb-4">
+      <h3 id="department-details-title" class="text-2xl font-bold text-gray-900"><%= department.name %></h3>
+      <button type="button"
+              data-action="click->modal#close"
+              autofocus
+              aria-label="Close"
+              class="text-gray-400 hover:text-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded">
+        <svg class="w-6 h-6" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+        </svg>
+      </button>
+    </div>
+
+    <div class="space-y-4">
+      <% if format_department_address(department).present? %>
+        <div>
+          <h4 class="text-sm font-semibold text-gray-700 mb-2">Address</h4>
+          <p class="text-gray-600">
+            <%= format_department_address(department) %>
+          </p>
+          <% if google_maps_url(department).present? %>
+            <%= link_to google_maps_url(department),
+                target: "_blank",
+                rel: "noopener noreferrer",
+                class: "inline-flex items-center mt-2 text-blue-600 hover:text-blue-800 font-medium" do %>
+              <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"></path>
+              </svg>
+              View on Google Maps
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+
+      <% if department.main_office_phone_number.present? %>
+        <div>
+          <h4 class="text-sm font-semibold text-gray-700 mb-2">Phone</h4>
+          <p class="text-gray-600">
+            <%= link_to department.main_office_phone_number,
+                "tel:#{department.main_office_phone_number.gsub(/[^\d+]/, '')}",
+                class: "text-blue-600 hover:text-blue-800" %>
+          </p>
+        </div>
+      <% end %>
+
+      <% if format_department_address(department).blank? && department.main_office_phone_number.blank? %>
+        <p class="text-gray-500 italic">No contact information available.</p>
+      <% end %>
+    </div>
+  </div>
+</dialog>
